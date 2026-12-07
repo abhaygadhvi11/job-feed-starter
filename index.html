@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventBeep — Verified Fresher Job Feed</title>
+  <link rel="icon" href="beepLogo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fffdf2;
+      --surface: #ffffff;
+      --surface-muted: #f8f7ef;
+      --navy: #002032;
+      --blue: #4c63db;
+      --blue-soft: #eef2ff;
+      --yellow: #ffe88a;
+      --yellow-border: #eacd63;
+      --orange: #f6822d;
+      --orange-dark: #d96b1a;
+      --text: #181d27;
+      --muted: #535862;
+      --border: #e9eaeb;
+      --green-bg: #ecfdf5;
+      --green-text: #047857;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: var(--yellow);
+      color: var(--navy);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Sticky mobile-first EventBeep header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 253, 242, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      height: 30px;
+      width: auto;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .brand:hover .brand-logo {
+      transform: scale(1.05);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-wordmark {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .brand-wordmark .beep-blue {
+      color: var(--blue);
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--orange);
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: "Patrick Hand", cursive, sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: var(--yellow);
+      color: var(--orange-dark);
+      border: 1px solid var(--yellow-border);
+      box-shadow: 0 1px 2px rgba(0, 32, 50, 0.06);
+      transform: rotate(-1.5deg);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Controls: search + scrollable chips on mobile; side-by-side select on tablet+ */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input,
+    .city-select {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid #d5d7da;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px; /* prevents iOS zoom on focus */
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input {
+      padding: 10px 38px 10px 40px;
+    }
+
+    .search-input::placeholder {
+      font-size: 0.9rem;
+      color: #7a8089;
+    }
+
+    .search-input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    /* Bounded custom dropdown visible on all viewports (never overflows screen width) */
+    .city-dropdown {
+      position: relative;
+      width: 100%;
+    }
+
+    .city-select {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .city-chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .city-dropdown.open .city-chevron {
+      transform: rotate(180deg);
+    }
+
+    .city-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      width: 100%;
+      max-height: 260px;
+      overflow-y: auto;
+      margin: 0;
+      padding: 6px;
+      list-style: none;
+      background: var(--surface);
+      border: 1px solid #d5d7da;
+      border-radius: 12px;
+      box-shadow: 0 14px 28px -8px rgba(0, 32, 50, 0.18);
+      z-index: 40;
+      display: none;
+    }
+
+    .city-dropdown.open .city-menu {
+      display: block;
+    }
+
+    .city-option {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .city-option:hover {
+      background: var(--surface-muted);
+    }
+
+    .city-option.active {
+      background: var(--blue-soft);
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    .city-option-check {
+      color: var(--blue);
+      font-size: 0.85rem;
+      opacity: 0;
+    }
+
+    .city-option.active .city-option-check {
+      opacity: 1;
+    }
+
+    .search-input:focus,
+    .city-select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(76, 99, 219, 0.15);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 999px;
+      background: #edeff2;
+      color: var(--navy);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-btn.visible {
+      display: inline-flex;
+    }
+
+    /* Horizontally scrollable city chips */
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 2px 2px;
+      margin: 0 -2px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+    }
+
+    .chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #d5d7da;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--blue);
+      color: var(--navy);
+    }
+
+    .chip.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    /* Status bar */
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 0 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .meta-strong {
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    /* Cards grid: 1 column mobile, 2 tablet, 3 desktop */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding-bottom: 40px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .card:hover {
+      border-color: var(--blue);
+      box-shadow: 0 10px 25px -5px rgba(76, 99, 219, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .card-identity {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .company-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--navy);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(0, 32, 50, 0.12);
+    }
+
+    .card-title-wrap {
+      min-width: 0;
+    }
+
+    .job-title {
+      margin: 0 0 2px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+
+    .job-company {
+      margin: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .job-date {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .tag-city {
+      background: var(--surface-muted);
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+
+    .tag-exp {
+      background: var(--blue-soft);
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
+    }
+
+    .tag-exp.is-intern {
+      background: var(--yellow);
+      color: var(--navy);
+      border: 1px solid var(--yellow-border);
+    }
+
+    .apply-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--navy);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 800;
+      transition: background 0.15s ease;
+    }
+
+    .apply-btn:hover {
+      background: var(--blue);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 16px;
+      background: var(--surface);
+      border: 1px dashed #d5d7da;
+      border-radius: var(--radius);
+      margin-bottom: 40px;
+    }
+
+    .reset-btn {
+      margin-top: 12px;
+      min-height: 40px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (min-width: 640px) {
+      .controls {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .city-dropdown {
+        width: 220px;
+        flex-shrink: 0;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+
+      .brand-logo {
+        height: 36px;
+      }
+
+      .brand-wordmark {
+        font-size: 1.35rem;
+      }
+
+      .brand-sub {
+        font-size: 0.66rem;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <div class="brand-row">
+        <a href="https://www.eventbeep.com/en" target="_blank" rel="noopener noreferrer" class="brand">
+          <img
+            src="beepLogo.svg"
+            alt="EventBeep Logo"
+            class="brand-logo"
+            onerror="this.style.display='none'"
+          />
+          <div class="brand-text">
+            <div class="brand-wordmark">
+              <span>event<span class="beep-blue">beep</span></span>
+              <span class="brand-dot" aria-hidden="true"></span>
+            </div>
+            <span class="brand-sub">Fresher &amp; Internship Radar</span>
+          </div>
+        </a>
+        <span class="badge-pill">&#10024; 0-1 YOE Only</span>
+      </div>
+
+      <div class="controls">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="M21 21l-4.35-4.35"></path>
+          </svg>
+          <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="Search role or company..."
+            aria-label="Search job roles"
+          />
+          <button id="clearBtn" class="clear-btn" type="button" aria-label="Clear search">&times;</button>
+        </div>
+
+        <div id="cityDropdown" class="city-dropdown">
+          <button
+            id="citySelect"
+            class="city-select"
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-label="Filter by city"
+          >
+            <span id="citySelectLabel">All Cities</span>
+            <svg class="city-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <ul id="cityMenu" class="city-menu" role="listbox" aria-label="Cities"></ul>
+        </div>
+      </div>
+
+      <div id="cityChips" class="chips" role="tablist" aria-label="City filter chips"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="meta-bar">
+      <span id="statusText">Loading fresher jobs...</span>
+      <span>Sorted: <strong class="meta-strong">Newest First</strong></span>
+    </div>
+
+    <section id="jobsGrid" class="grid" aria-live="polite"></section>
+
+    <div id="emptyState" class="empty-state" hidden>
+      <p style="margin: 0 0 6px; font-weight: 800; color: var(--navy);">No matching fresher roles</p>
+      <p style="margin: 0; font-size: 0.85rem; color: var(--muted);">Try a broader keyword or switch back to All Cities.</p>
+      <button id="resetBtn" class="reset-btn" type="button">Reset Filters</button>
+    </div>
+  </main>
+
+  <script>
+    const CITY_ALIASES = {
+      bangalore: "Bengaluru",
+      gurgaon: "Gurugram",
+      delhi: "New Delhi",
+      "navi mumbai": "Mumbai"
+    };
+    const TRACKING_PARAMS = new Set(["ref", "source", "fbclid", "gclid", "campaign", "mc_cid", "mc_eid", "igshid"]);
+
+    let cleanFeed = [];
+    let selectedCity = "all";
+    let searchQuery = "";
+
+    function cleanText(value) {
+      return String(value || "").trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function titleCase(str) {
+      return str.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase());
+    }
+
+    function normalizeCity(city) {
+      const cleaned = String(city || "").trim().replace(/\s+/g, " ");
+      if (!cleaned) return "";
+      const key = cleaned.toLowerCase();
+      return CITY_ALIASES[key] || titleCase(cleaned);
+    }
+
+    function minYears(experience) {
+      const e = String(experience || "").toLowerCase();
+      if (e.includes("fresher") || e.includes("intern")) return 0;
+      const nums = e.match(/\d+/g);
+      return nums ? Math.min(...nums.map(Number)) : null;
+    }
+
+    function isFresher(job) {
+      const y = minYears(job.experience);
+      return y !== null && y <= 1;
+    }
+
+    function canonicalUrl(rawUrl) {
+      const raw = String(rawUrl || "").trim();
+      if (!raw) return "";
+      try {
+        const u = new URL(raw);
+        for (const key of Array.from(u.searchParams.keys())) {
+          const lk = key.toLowerCase();
+          if (lk.startsWith("utm_") || TRACKING_PARAMS.has(lk)) {
+            u.searchParams.delete(key);
+          }
+        }
+        u.hash = "";
+        u.pathname = u.pathname.replace(/\/+$/, "") || "/";
+        return u.toString();
+      } catch {
+        return raw.split("#")[0].split("?")[0].replace(/\/+$/, "");
+      }
+    }
+
+    function buildFresherFeed(rawJobs) {
+      const seenKeys = new Set();
+      const seenUrls = new Set();
+      const out = [];
+
+      for (const job of rawJobs) {
+        if (!isFresher(job)) continue;
+        const normCity = normalizeCity(job.city);
+        const key = `${cleanText(job.company)}|${cleanText(job.title)}|${normCity.toLowerCase()}`;
+        const urlKey = canonicalUrl(job.url);
+
+        if (seenKeys.has(key) || (urlKey && seenUrls.has(urlKey))) continue;
+        seenKeys.add(key);
+        if (urlKey) seenUrls.add(urlKey);
+        out.push({ ...job, city: normCity });
+      }
+
+      return out.sort((a, b) => String(b.posted_on || "").localeCompare(String(a.posted_on || "")));
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(value) {
+      const raw = String(value ?? "").trim();
+      return /^https?:\/\//i.test(raw) ? raw : "#";
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "";
+      const d = new Date(`${iso}T00:00:00`);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    let cityLabels = new Map();
+
+    function closeCityMenu() {
+      const dropdown = document.getElementById("cityDropdown");
+      const btn = document.getElementById("citySelect");
+      dropdown.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleCityMenu() {
+      const dropdown = document.getElementById("cityDropdown");
+      const btn = document.getElementById("citySelect");
+      const isOpen = dropdown.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    function populateCities() {
+      const counts = new Map();
+      for (const job of cleanFeed) {
+        counts.set(job.city, (counts.get(job.city) || 0) + 1);
+      }
+      const cities = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+
+      cityLabels = new Map([["all", `All Cities (${cleanFeed.length})`]]);
+      for (const [city, count] of cities) {
+        cityLabels.set(city, `${city} (${count})`);
+      }
+
+      const menu = document.getElementById("cityMenu");
+      const items = [["all", cityLabels.get("all")], ...cities.map(([city]) => [city, cityLabels.get(city)])];
+      menu.innerHTML = items.map(([city, label]) => `
+        <li role="none">
+          <button type="button" role="option" class="city-option${city === selectedCity ? " active" : ""}" data-city="${escapeHtml(city)}" aria-selected="${city === selectedCity}">
+            <span>${escapeHtml(label)}</span>
+            <span class="city-option-check" aria-hidden="true">&#10003;</span>
+          </button>
+        </li>
+      `).join("");
+
+      menu.querySelectorAll(".city-option").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setCity(btn.dataset.city);
+          closeCityMenu();
+        });
+      });
+
+      document.getElementById("citySelectLabel").textContent = cityLabels.get(selectedCity) || cityLabels.get("all");
+
+      const chips = document.getElementById("cityChips");
+      chips.innerHTML = `
+        <button type="button" class="chip active" data-city="all">All (${cleanFeed.length})</button>
+      ` + cities.map(([city, count]) => `
+        <button type="button" class="chip" data-city="${escapeHtml(city)}">${escapeHtml(city)} (${count})</button>
+      `).join("");
+
+      chips.querySelectorAll(".chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setCity(btn.dataset.city);
+          closeCityMenu();
+        });
+      });
+    }
+
+    function setCity(city) {
+      selectedCity = city;
+      document.getElementById("citySelectLabel").textContent = cityLabels.get(city) || `All Cities (${cleanFeed.length})`;
+      document.querySelectorAll("#cityMenu .city-option").forEach((btn) => {
+        const active = btn.dataset.city === city;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+      document.querySelectorAll("#cityChips .chip").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.city === city);
+      });
+      render();
+    }
+
+    function render() {
+      const q = cleanText(searchQuery);
+      const filtered = cleanFeed.filter((job) => {
+        const cityOk = selectedCity === "all" || job.city === selectedCity;
+        if (!cityOk) return false;
+        if (!q) return true;
+        return cleanText(job.title).includes(q) || cleanText(job.company).includes(q);
+      });
+
+      const status = document.getElementById("statusText");
+      status.innerHTML = `Showing <strong class="meta-strong">${filtered.length}</strong> of ${cleanFeed.length} verified fresher roles`;
+
+      const grid = document.getElementById("jobsGrid");
+      const empty = document.getElementById("emptyState");
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.hidden = false;
+        return;
+      }
+
+      empty.hidden = true;
+      grid.innerHTML = filtered.map((job) => {
+        const initial = String(job.company || "B").trim().charAt(0).toUpperCase() || "B";
+        const isIntern = /intern/i.test(String(job.experience || "")) || /intern/i.test(String(job.title || ""));
+        return `
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <div class="card-identity">
+                <div class="company-avatar" aria-hidden="true">${escapeHtml(initial)}</div>
+                <div class="card-title-wrap">
+                  <h2 class="job-title">${escapeHtml(job.title)}</h2>
+                  <p class="job-company">${escapeHtml(job.company)}</p>
+                </div>
+              </div>
+              <span class="job-date">${escapeHtml(formatDate(job.posted_on))}</span>
+            </div>
+
+            <div class="tags" style="margin-top: 12px;">
+              <span class="tag tag-city">${escapeHtml(job.city)}</span>
+              <span class="tag tag-exp${isIntern ? " is-intern" : ""}">${escapeHtml(job.experience)}</span>
+            </div>
+          </div>
+
+          <a class="apply-btn" href="${escapeHtml(safeUrl(job.url))}" target="_blank" rel="noopener noreferrer">
+            Apply Now &rarr;
+          </a>
+        </article>
+      `;
+      }).join("");
+    }
+
+    async function loadJobs() {
+      let jobs = null;
+      // Use live Python API when running behind jobfeed.server; otherwise load static data/jobs.json.
+      if (window.location.port === "8000") {
+        try {
+          const apiRes = await fetch("/jobs?fresher_only=true");
+          if (apiRes.ok) {
+            const payload = await apiRes.json();
+            if (Array.isArray(payload)) {
+              cleanFeed = payload;
+              populateCities();
+              render();
+              return;
+            }
+          }
+        } catch {
+          // Fall back cleanly to static data/jobs.json below.
+        }
+      }
+
+      try {
+        const res = await fetch("./data/jobs.json");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        jobs = await res.json();
+        cleanFeed = buildFresherFeed(jobs);
+        populateCities();
+        render();
+      } catch (err) {
+        document.getElementById("statusText").textContent = "Could not load data/jobs.json. Serve this folder over HTTP to view jobs.";
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      document.getElementById("clearBtn").classList.toggle("visible", searchQuery.trim().length > 0);
+      render();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      searchQuery = "";
+      const input = document.getElementById("searchInput");
+      input.value = "";
+      input.focus();
+      document.getElementById("clearBtn").classList.remove("visible");
+      render();
+    });
+
+    document.getElementById("citySelect").addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleCityMenu();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!document.getElementById("cityDropdown").contains(e.target)) {
+        closeCityMenu();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeCityMenu();
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearBtn").classList.remove("visible");
+      setCity("all");
+    });
+
+    window.addEventListener("DOMContentLoaded", loadJobs);
+  </script>
+</body>
+</html>
