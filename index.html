@@ -32,8 +32,16 @@
       box-sizing: border-box;
     }
 
+    html,
     body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    body {
       background: var(--bg);
       color: var(--text);
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -58,10 +66,17 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(255, 253, 242, 0.94);
+      width: 100%;
+      max-width: 100%;
+      background: rgba(255, 253, 242, 0.96);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 10px 0 10px;
+      padding: 10px 0;
+    }
+
+    main {
+      width: 100%;
+      max-width: 100%;
     }
 
     .brand-row {
@@ -70,18 +85,20 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
+      min-width: 0;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       text-decoration: none;
+      flex: 1 1 auto;
       min-width: 0;
     }
 
     .brand-logo {
-      height: 30px;
+      height: 28px;
       width: auto;
       flex-shrink: 0;
       transition: transform 0.15s ease;
@@ -94,6 +111,7 @@
     .brand-text {
       display: flex;
       flex-direction: column;
+      flex: 1 1 auto;
       min-width: 0;
     }
 
@@ -101,7 +119,7 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 800;
       color: var(--navy);
       letter-spacing: -0.03em;
@@ -121,11 +139,13 @@
     }
 
     .brand-sub {
-      font-size: 0.62rem;
+      font-size: 0.58rem;
       font-weight: 700;
       color: var(--muted);
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
 
@@ -133,16 +153,15 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-family: "Patrick Hand", cursive, sans-serif;
-      font-size: 0.92rem;
+      font-size: 0.85rem;
       font-weight: 700;
       background: var(--yellow);
       color: var(--orange-dark);
       border: 1px solid var(--yellow-border);
       box-shadow: 0 1px 2px rgba(0, 32, 50, 0.06);
-      transform: rotate(-1.5deg);
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -323,10 +342,12 @@
     /* Horizontally scrollable city chips */
     .chips {
       display: flex;
+      width: 100%;
+      max-width: 100%;
       gap: 6px;
       overflow-x: auto;
-      padding: 8px 2px 2px;
-      margin: 0 -2px;
+      padding: 8px 0 2px;
+      margin: 0;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
       scroll-snap-type: x proximity;
@@ -384,9 +405,10 @@
     /* Cards grid: 1 column mobile, 2 tablet, 3 desktop */
     .grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px;
       padding-bottom: 40px;
+      width: 100%;
     }
 
     .card {
@@ -394,6 +416,8 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
+      min-width: 0;
+      width: 100%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -552,8 +576,14 @@
       }
 
       .grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 14px;
+      }
+
+      .badge-pill {
+        font-size: 0.92rem;
+        padding: 3px 10px;
+        transform: rotate(-1.5deg);
       }
 
       .brand-logo {
@@ -571,7 +601,7 @@
 
     @media (min-width: 1024px) {
       .grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 16px;
       }
     }
