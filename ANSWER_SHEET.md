@@ -152,3 +152,17 @@ tests/test_feed.py::test_dedupe_ignores_case_and_tracking_params PASSED  [100%]
 1. **`101` non-fresher rows (`2+`, `3-5`, `5+ years`) and `25` `?utm_source=feed` duplicates (`J301`–`J325`)** plus same-tier dupes (`325` raw → `176` clean jobs).
 2. **External web frameworks & CSS/JS build chains** (FastAPI/Flask/Tailwind CDN) — dropped in favor of zero-dependency Python stdlib `ThreadingHTTPServer` and plain responsive CSS/JS so the repo runs with zero installs beyond `pytest`.
 3. **Native browser `<select>` UI popup** — discarded for `#cityDropdown` after Chrome DevTools mobile emulation showed native OS popups overflowing narrow viewports.
+
+---
+
+## 6. Prompts & AI Workflow Used
+
+Rather than one-shotting the repo, I drove the implementation through targeted verification and UI-review prompts:
+
+1. **Test-First Root-Cause Check:** *"Run the existing starter tests first and verify whether the code root causes, test failures, and `data/jobs.json` anomalies all point to the same underlying bugs."*  
+   - Confirmed the 3 failing tests (`min_years`, `normalize_city`, `dedupe`) and surfaced the 4th data-loss issue (`fresher_feed` deduping before filtering freshers, which hid 12 jobs like `J272`).
+2. **Scoped Bug Fixes + Backend Track (`tests/test_feed.py` untouched):** *"Fix all 4 bugs in `jobfeed/feed.py` without editing the starter tests, implement `search(...)` and `GET /jobs` sorted newest first, add the mobile-first frontend, and summarize in `NOTES.md` (max 10 lines)."*
+3. **Mobile Screenshot QA Loop (2 Iterations):**  
+   - **Dropdown Overflow Fix:** Uploaded a mobile emulator screenshot showing the native `<select>` menu extending beyond the viewport — prompted to keep the dropdown (rather than hiding it on mobile) and constrain its width strictly inside the screen (`#cityDropdown` + `#cityMenu`).
+   - **Horizontal Margin/Padding Lock:** Uploaded follow-up mobile screenshots where horizontal page scrolling clipped the left edge of the counter — prompted a layout audit that fixed `1fr` → `minmax(0, 1fr)` grid tracks, removed `.chips` negative margins, prevented header subtitle wrapping overflow, and locked `overflow-x: clip`.
+4. **Brand Consistency & Deployment:** *"Carry over the colors, typography, and SVG logo from the previous EventBeep assignment (`#FFFDF2`, `#002032`, `#4C63DB`, `#FFE88A`, `beepLogo.svg`), add this full benchmark answer sheet with exact row IDs, and push live to GitHub & GitHub Pages."*
